@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mahadev Swaroop Perfumes</title>
+<meta name="claude:search" content="Perfume shop website for Mahadev Swaroop. Visitors browse fragrances, filter by type, add bottles to a cart and prepare an order message for WhatsApp with cash on delivery. Dark plum and gold design.">
+<style>
+:root{--bg:#1d1420;--card:#2a1e2e;--ink:#f6ede0;--mut:#bcaab8;--gold:#d9a94e;--line:#453349}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.2}
+button,input,textarea{font:inherit}
+button,.btn{cursor:pointer;border:1px solid var(--gold);background:var(--gold);color:#1d1420;border-radius:99px;padding:9px 18px;font-weight:600;text-decoration:none;display:inline-block}
+.ghost{background:none;color:var(--ink)}
+.wrap{max-width:1000px;margin:auto;padding:0 18px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+header{position:fixed;inset:0 0 auto;z-index:5}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:10px;gap:10px}
+.logo{font:18px Georgia,serif;color:var(--gold)}
+#openCart{padding:6px 14px;font-size:14px}
+#stage{position:relative;height:100vh;height:100dvh;min-height:520px;overflow:hidden;background:radial-gradient(circle at 50% 45%,var(--tone,#8a5a2b) -55%,#1d1420 62%);transition:background .6s}
+#word{position:absolute;top:19%;left:0;right:0;text-align:center;font:clamp(48px,15vw,160px)/1 Georgia,serif;color:#fff;opacity:.07;white-space:nowrap}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#photo{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);max-height:40%;max-width:60%;pointer-events:none}
+#info{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;padding:0 20px;pointer-events:none}
+#info button{pointer-events:auto}
+#info small{font-size:11px;letter-spacing:.04em}
+#info h1{font-size:clamp(24px,6.5vw,42px);overflow-wrap:anywhere}
+#info p{color:var(--mut);font-size:14px}
+.nav{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px}
+.nav button{padding:8px 16px;font-size:15px}
+.filters{position:absolute;top:56px;left:0;right:0;display:flex;gap:6px;z-index:2;overflow-x:auto;padding:0 14px;justify-content:safe center}
+.filters button{padding:4px 12px;font-size:13px;white-space:nowrap;font-weight:400}
+</style>
+<header><div class="wrap"><span class="logo">Mahadev Swaroop</span><button id="openCart">Cart (<span id="count">0</span>)</button></div></header>
+<main id="stage">
+<div class="filters" id="filters"></div>
+<div id="word" aria-hidden="true"></div>
+<img id="photo" alt="" hidden>
+<canvas id="gl" aria-label="3D perfume bottle. Drag to spin, swipe to change."></canvas>
+<div id="info">
+<small id="hint" style="color:var(--mut)"></small>
+<h1 id="pname"></h1>
+<p id="pnote"></p>
+<div class="nav"><button class="ghost" id="prev" aria-label="Previous">‹</button><button id="buy"></button><button class="ghost" id="next" aria-label="Next">›</button></div>
+</div>
+</main>
+<style>
+#cart{position:fixed;inset:0 0 0 auto;width:min(420px,100%);background:var(--card);z-index:10;overflow:auto;padding:18px;border-left:1px solid var(--line)}
+.line{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line button{padding:2px 12px}
+form{display:grid;gap:10px;margin-top:14px}
+input,textarea{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+#result textarea{height:180px;margin:10px 0}
+footer{border-top:1px solid var(--line);text-align:center;color:var(--mut);padding:24px}
+</style>
+<aside id="cart" hidden aria-label="Your cart">
+<div class="row"><h2>Your cart</h2><button class="ghost" id="closeCart">Close</button></div>
+<div id="lines"></div>
+<h3 id="total" style="margin-top:12px"></h3>
+<form id="order">
+<input id="name" required placeholder="Your name" autocomplete="name">
+<input id="phone" required placeholder="Mobile number" inputmode="tel" autocomplete="tel" pattern="[0-9+ ]{10,15}">
+<textarea id="address" required placeholder="Full address with PIN code" autocomplete="street-address"></textarea>
+<button>Prepare order</button>
+</form>
+<div id="result" hidden>
+<textarea id="msg" readonly></textarea>
+<a class="btn" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+<button class="ghost" id="copy" type="button">Copy order</button>
+<p id="note" style="margin-top:8px;color:var(--mut)"></p>
+</div>
+</aside>
+<style>
+#admin{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding:18px}
+#admin .box{max-width:480px;margin:auto;padding-bottom:40px}
+#admin label{font-size:14px;color:var(--mut)}
+#admin .line{align-items:center}
+#admin .line img{width:40px;height:56px;object-fit:contain}
+#admin .line span{flex:1}
+</style>
+<section id="admin" hidden><div class="box">
+<div class="row"><h2>Admin panel</h2><a class="btn" href="#shop">View shop</a></div>
+<p id="amode" style="color:var(--mut);margin:10px 0"></p>
+<form id="login" hidden><input id="email" type="email" required placeholder="Admin email" autocomplete="username"><input id="pass" type="password" required placeholder="Password" autocomplete="current-password"><button>Sign in</button></form>
+<div id="panel">
+<form id="pform">
+<input id="pn" required maxlength="40" placeholder="Perfume name">
+<input id="pt" required maxlength="20" placeholder="Category (Woody, Floral, Fresh)">
+<input id="pp" required type="number" min="1" placeholder="Price in ₹">
+<input id="pd" maxlength="90" placeholder="Short note and size, e.g. Warm amber. 50 ml">
+<label>Front photo (transparent PNG)<input id="if" type="file" accept="image/png,image/webp"></label>
+<label>Side photo<input id="is" type="file" accept="image/png,image/webp"></label>
+<label>Back photo<input id="ib" type="file" accept="image/png,image/webp"></label>
+<button id="savep">Add product</button>
+<button type="button" class="ghost" id="cancel" hidden>Cancel edit</button>
+</form>
+<p id="astatus" role="status" style="margin:10px 0"></p>
+<div id="alist"></div>
+</div>
+</div></section>
+<footer>Mahadev Swaroop · Perfumes only · Cash on delivery</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== EDIT THESE =====
+const WHATSAPP = ""; // your number with country code, e.g. 91XXXXXXXXXX
+const FIREBASE = null; // paste your Firebase web config object here to go live
+const SAMPLES = [
+ {id:"oud",shape:"square",name:"Royal Oud",type:"Woody",price:799,color:"#8a5a2b",note:"Deep oud with warm amber. 50 ml."},
+ {id:"chandan",shape:"round",name:"Chandan Attar",type:"Woody",price:449,color:"#c9995a",note:"Soft, creamy sandalwood. 12 ml."},
+ {id:"gulab",shape:"drop",name:"Gulab",type:"Floral",price:349,color:"#c4506e",note:"Fresh Indian rose. 12 ml."},
+ {id:"mogra",shape:"tall",name:"Mogra",type:"Floral",price:349,color:"#d8d0a8",note:"Sweet evening jasmine. 12 ml."},
+ {id:"aqua",shape:"square",name:"Neel Aqua",type:"Fresh",price:599,color:"#3f87a6",note:"Cool water and citrus. 50 ml."},
+ {id:"khus",shape:"round",name:"Khus",type:"Fresh",price:399,color:"#5e8b57",note:"Green, earthy vetiver. 12 ml."}
+];
+// ======================
+let PRODUCTS=SAMPLES;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cart=load("ms-cart",{}),filter="All";
+function draw(){
+ $("filters").innerHTML=["All",...new Set(PRODUCTS.map(p=>p.type))].map(t=>`<button class="${t===filter?"":"ghost"}" data-f="${esc(t)}">${esc(t)}</button>`).join("");
+ const items=PRODUCTS.filter(p=>cart[p.id]);
+ $("lines").innerHTML=items.map(p=>`<div class="line"><span>${esc(p.name)}<br>₹${p.price} × ${cart[p.id]}</span><span><button class="ghost" data-sub="${esc(p.id)}" aria-label="Less">−</button> <button class="ghost" data-add="${esc(p.id)}" aria-label="More">+</button></span></div>`).join("")||"<p>Your cart is empty.</p>";
+ $("count").textContent=items.reduce((n,p)=>n+cart[p.id],0);
+ $("total").textContent=items.length?"Total: ₹"+items.reduce((n,p)=>n+p.price*cart[p.id],0):"";
+ $("order").hidden=!items.length;
+ save("ms-cart",cart);
+}
+
+// 3D showroom
+let list=PRODUCTS,cur=0,pos=0,spin=0,three=null,rebuild=null;
+function show(i){
+ cur=(i+list.length)%list.length;spin=0;
+ const p=list[cur];
+ $("pname").textContent=p.name;$("pnote").textContent=p.note;$("word").textContent=p.name.split(" ").pop();
+ $("buy").textContent="Add to cart · ₹"+p.price;$("buy").dataset.add=p.id;
+ $("hint").textContent=(PRODUCTS===SAMPLES?"Sample products · ":"")+(three?"drag to spin, flick to change":"use arrows to change");
+ $("stage").style.setProperty("--tone",p.color);
+ $("photo").hidden=!!three||!p.front;if(!three&&p.front)$("photo").src=p.front;
+}
+// Builds a 3D body from three cut-out photos: front gives the width of each
+// slice, side gives its depth, and the photos are wrapped around it.
+function photoBottle(p){
+ const T=THREE,g=new T.Group(),ROWS=140,SEG=64,H=2.1;
+ const u={f:{value:new T.Texture()},s:{value:new T.Texture()},b:{value:new T.Texture()}};
+ const load1=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=src});
+ Promise.all([p.front,p.side,p.back].map(load1)).then(ims=>{
+  ["f","s","b"].forEach((k,i)=>{const t=u[k].value;const c=document.createElement("canvas");c.width=c.height=512;c.getContext("2d").drawImage(ims[i],0,0,512,512);t.image=c;t.needsUpdate=true});
+  const rows=im=>{const c=document.createElement("canvas");c.width=200;c.height=ROWS;const x=c.getContext("2d");x.drawImage(im,0,0,200,ROWS);const d=x.getImageData(0,0,200,ROWS).data;
+   return Array.from({length:ROWS},(_,y)=>{let a=200,b=-1;for(let i=0;i<200;i++)if(d[(y*200+i)*4+3]>60){a=Math.min(a,i);b=i}return b<0?[.5,.5]:[a/200,(b+1)/200]})};
+  const F=rows(ims[0]),S=rows(ims[1]),W=H*ims[0].width/ims[0].height,D=H*ims[1].width/ims[1].height;
+  const pos=[],uf=[],us=[],ub=[],idx=[],pow=v=>Math.sign(v)*Math.pow(Math.abs(v),.7);
+  // one extra closed ring at the top and bottom
+  [0,...Array(ROWS).keys(),ROWS-1].forEach((y,r)=>{
+   const end=r===0||r===ROWS+1,[a,b]=F[y],[c,d]=S[y],v=1-(y+.5)/ROWS;
+   for(let j=0;j<=SEG;j++){
+    const th=j/SEG*Math.PI*2,x=end?0:pow(Math.cos(th)),z=end?0:pow(Math.sin(th));
+    const px=(a+b)/2+x*(b-a)/2,pz=(c+d)/2-z*(d-c)/2;
+    pos.push((px-.5)*W,(v-.5)*H,z*(d-c)/2*D);uf.push(px,v);ub.push(1-px,v);us.push(pz,v);
+   }});
+  for(let r=0;r<ROWS+1;r++)for(let j=0;j<SEG;j++){const a=r*(SEG+1)+j,b=a+SEG+1;idx.push(a,a+1,b,b,a+1,b+1)}
+  const geo=new T.BufferGeometry();
+  [["position",pos,3],["uf",uf,2],["us",us,2],["ub",ub,2]].forEach(([n,a,k])=>geo.setAttribute(n,new T.Float32BufferAttribute(a,k)));
+  geo.setIndex(idx);geo.computeVertexNormals();
+  const m=new T.ShaderMaterial({uniforms:u,side:T.DoubleSide});
+  m.fragmentShader="uniform sampler2D f,s,b;varying vec2 a,b_,c;varying vec3 n,l;void main(){vec3 q=normalize(l);float wf=pow(max(q.z,0.),4.),wb=pow(max(-q.z,0.),4.),ws=pow(abs(q.x),4.)+.0001;vec4 F=texture2D(f,a),S=texture2D(s,b_),B=texture2D(b,c);wf*=F.a;wb*=B.a;ws*=S.a+.001;float t=wf+wb+ws;vec3 col=t>.001?(F.rgb*wf+B.rgb*wb+S.rgb*ws)/t:F.rgb;float g=pow(max(dot(normalize(n),normalize(vec3(.6,.3,.75))),0.),24.);gl_FragColor=vec4(col+g*.22,1.);}";
+  m.vertexShader="attribute vec2 uf,us,ub;varying vec2 a,b_,c;varying vec3 n,l;void main(){a=uf;b_=us;c=ub;l=normal;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
+  g.add(new T.Mesh(geo,m));
+ }).catch(()=>{});
+ return g;
+}
+function makeBottle(p){
+ const T=THREE,g=new T.Group();
+ const glass=new T.MeshStandardMaterial({color:p.color,metalness:.35,roughness:.06,transparent:true,opacity:.82,envMapIntensity:1.6});
+ const gold=new T.MeshStandardMaterial({color:0xd9a94e,metalness:1,roughness:.25,envMapIntensity:1.5});
+ const add=(geo,mat,y)=>{const m=new T.Mesh(geo,mat);m.position.y=y;g.add(m);return m};
+ let top,front,round=0;
+ if(p.shape==="square"){
+  const sh=new T.Shape(),w=.62,h=.78,r=.16;
+  sh.moveTo(-w+r,-h);sh.lineTo(w-r,-h);sh.quadraticCurveTo(w,-h,w,-h+r);sh.lineTo(w,h-r);sh.quadraticCurveTo(w,h,w-r,h);sh.lineTo(-w+r,h);sh.quadraticCurveTo(-w,h,-w,h-r);sh.lineTo(-w,-h+r);sh.quadraticCurveTo(-w,-h,-w+r,-h);
+  const geo=new T.ExtrudeGeometry(sh,{depth:.4,bevelEnabled:true,bevelSize:.07,bevelThickness:.09,bevelSegments:5,curveSegments:16});geo.center();
+  add(geo,glass,0);top=.85;front=.31;
+ }else{
+  const prof={round:[[0,-.75],[.55,-.72],[.8,-.3],[.78,.2],[.55,.6],[.2,.75]],drop:[[0,-.8],[.5,-.75],[.72,-.35],[.6,.15],[.3,.65],[.18,.85]],tall:[[0,-.95],[.42,-.93],[.46,-.85],[.46,.7],[.38,.85],[.18,.92]]}[p.shape];
+  add(new T.LatheGeometry(new T.SplineCurve(prof.map(a=>new T.Vector2(...a))).getPoints(40),64),glass,0);
+  top=prof[prof.length-1][1];round={round:.805,drop:.735,tall:.47}[p.shape];
+ }
+ add(new T.CylinderGeometry(.19,.19,.16,32),gold,top+.06);
+ add(p.shape==="drop"?new T.SphereGeometry(.27,32,24):p.shape==="round"?new T.CylinderGeometry(.34,.27,.34,8):new T.CylinderGeometry(.26,.26,.45,48),gold,top+.36);
+ const c=document.createElement("canvas");c.width=512;c.height=320;const x=c.getContext("2d");
+ x.fillStyle="#f6ede0";x.fillRect(0,0,512,320);x.strokeStyle="#b8862f";x.lineWidth=8;x.strokeRect(16,16,480,288);
+ x.fillStyle="#2a1e2e";x.textAlign="center";x.font="64px Georgia";x.fillText(p.name,256,160,440);x.font="28px Georgia";x.fillText("MAHADEV SWAROOP",256,235,440);
+ const lm=new T.MeshBasicMaterial({map:new T.CanvasTexture(c)});
+ if(round){const a=Math.min(1.8,.8/round);add(new T.CylinderGeometry(round,round,.5,32,1,true,-a/2,a),lm,p.shape==="drop"?-.35:-.1)}
+ else add(new T.PlaneGeometry(.95,.6),lm,-.1).position.z=front;
+ return g;
+}
+function start3D(){
+ const T=THREE,r=new T.WebGLRenderer({canvas:$("gl"),antialias:true,alpha:true});three=r;
+ r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=T.sRGBEncoding;
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,50);
+ // studio reflections
+ const env=new T.Scene();env.background=new T.Color(0x3a2c40);
+ [[-5,2,3,0xffffff],[5,1,2,0xffd9a0],[0,6,0,0xffffff],[2,0,-6,0x9fb8ff]].forEach(([a,b,c,col])=>{const m=new T.Mesh(new T.PlaneGeometry(2,7),new T.MeshBasicMaterial({color:col,side:T.DoubleSide}));m.position.set(a,b,c);m.lookAt(0,0,0);env.add(m)});
+ scene.environment=new T.PMREMGenerator(r).fromScene(env,.02).texture;
+ const key=new T.DirectionalLight(0xffffff,.8);key.position.set(2,3,4);scene.add(key);
+ const all={};
+ rebuild=()=>{Object.keys(all).forEach(k=>{scene.remove(all[k]);delete all[k]});PRODUCTS.forEach(p=>{all[p.id]=p.front?photoBottle(p):makeBottle(p);scene.add(all[p.id])})};
+ rebuild();
+ const size=()=>{const w=$("gl").clientWidth,h=$("gl").clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.position.z=Math.max(9,4.3/cam.aspect);cam.position.y=-.2;cam.updateProjectionMatrix()};
+ addEventListener("resize",size);size();
+ const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ r.setAnimationLoop(t=>{
+  const n=list.length;let d=((cur-pos)%n+n)%n;if(d>n/2)d-=n;pos+=still?d:d*.09;
+  Object.values(all).forEach(m=>m.visible=false);
+  list.forEach((p,i)=>{
+   let o=((i-pos)%n+n)%n;if(o>n/2)o-=n;
+   const m=all[p.id],f=Math.max(0,1-Math.abs(o));
+   m.visible=Math.abs(o)<1.8;
+   m.position.set(o*1.7,(still?0:Math.sin(t/900)*.06*f),-Math.abs(o)*1.8);
+   m.scale.setScalar(.8+.3*f);
+   m.rotation.y=f>.5?spin+(still?0:Math.sin(t/1600)*.35):-o*.5;
+  });
+  r.render(scene,cam);
+ });
+}
+let sx=null,lx=0,mode;
+$("gl").onpointerdown=e=>{sx=lx=e.clientX;mode=performance.now();$("gl").setPointerCapture(e.pointerId)};
+$("gl").onpointermove=e=>{if(sx===null)return;spin+=(e.clientX-lx)*.012;lx=e.clientX};
+// quick flick changes bottle, slow drag spins it
+$("gl").onpointerup=e=>{const dx=e.clientX-sx;if(Math.abs(dx)>50&&performance.now()-mode<300)show(cur+(dx<0?1:-1));sx=null};
+$("gl").onpointercancel=()=>sx=null;
+$("prev").onclick=()=>show(cur-1);$("next").onclick=()=>show(cur+1);
+addEventListener("keydown",e=>{if(!$("cart").hidden||!$("admin").hidden)return;if(e.key==="ArrowRight")show(cur+1);if(e.key==="ArrowLeft")show(cur-1)});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const {f,add,sub}=b.dataset;
+ if(f){filter=f;list=PRODUCTS.filter(p=>f==="All"||p.type===f);pos=0;show(0);draw()}
+ if(add){cart[add]=(cart[add]||0)+1;$("result").hidden=true;draw()}
+ if(sub){if(--cart[sub]<1)delete cart[sub];$("result").hidden=true;draw()}
+});
+$("openCart").onclick=()=>$("cart").hidden=false;
+$("closeCart").onclick=()=>$("cart").hidden=true;
+const fields=["name","phone","address"],saved=load("ms-form",{});
+fields.forEach(k=>{$(k).value=saved[k]||"";$(k).oninput=()=>{saved[k]=$(k).value;save("ms-form",saved);$("result").hidden=true}});
+$("order").onsubmit=e=>{
+ e.preventDefault();
+ const items=PRODUCTS.filter(p=>cart[p.id]);
+ $("msg").value="New order - Mahadev Swaroop\n"+items.map(p=>`${p.name} x ${cart[p.id]} = ₹${p.price*cart[p.id]}`).join("\n")+`\n${$("total").textContent} (Cash on delivery)\n\nName: ${$("name").value}\nMobile: ${$("phone").value}\nAddress: ${$("address").value}`;
+ $("wa").hidden=!WHATSAPP;
+ $("wa").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent($("msg").value);
+ $("note").textContent=WHATSAPP?"Your order is placed only after you send the message.":"Ordering is not live yet: the shop's WhatsApp number has not been added.";
+ $("result").hidden=false;
+};
+$("copy").onclick=()=>navigator.clipboard.writeText($("msg").value).then(()=>$("note").textContent="Copied.",()=>{$("msg").select();$("note").textContent="Select the text and copy it."});
+// ===== products and admin =====
+let db=null,editing=null,mine=load("ms-products",[]);
+function refresh(items){
+ mine=items;PRODUCTS=items.length?items:SAMPLES;filter="All";list=PRODUCTS;pos=0;
+ if(rebuild)rebuild();show(0);draw();
+ $("alist").innerHTML=items.map(p=>`<div class="line"><img src="${esc(p.front)}" alt=""><span>${esc(p.name)}<br>₹${esc(p.price)}</span><button class="ghost" data-edit="${esc(p.id)}">Edit</button><button class="ghost" data-del="${esc(p.id)}">Delete</button></div>`).join("")||"<p>No products yet. Samples are showing in the shop.</p>";
+}
+// trims empty space, keeps transparency, shrinks the file
+function prepare(file){return new Promise((ok,no)=>{const im=new Image(),url=URL.createObjectURL(file);
+ im.onerror=()=>no(Error("Could not read "+file.name));
+ im.onload=()=>{URL.revokeObjectURL(url);
+  const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  const x=c.getContext("2d");x.drawImage(im,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data;
+  let l=c.width,t=c.height,r=0,b=0,clear=false;
+  for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++){if(d[(y*c.width+i)*4+3]>60){l=Math.min(l,i);r=Math.max(r,i);t=Math.min(t,y);b=Math.max(b,y)}else clear=true}
+  if(!clear||r<=l||b<=t)return no(Error(file.name+" needs a transparent background."));
+  const w=r-l+1,h=b-t+1;let size=640,out;
+  do{const o=document.createElement("canvas"),q=Math.min(1,size/Math.max(w,h));o.width=Math.max(1,Math.round(w*q));o.height=Math.max(1,Math.round(h*q));o.getContext("2d").drawImage(c,l,t,w,h,0,0,o.width,o.height);out=o.toDataURL("image/webp",.85);size-=80}while(out.length>300000&&size>=240);
+  ok(out)};
+ im.src=url})}
+const reset=()=>{editing=null;$("pform").reset();$("savep").textContent="Add product";$("cancel").hidden=true};
+$("cancel").onclick=reset;
+$("pform").onsubmit=async e=>{
+ e.preventDefault();$("savep").disabled=true;$("astatus").textContent="Saving...";
+ try{
+  const old=mine.find(p=>p.id===editing),p={id:editing||"p"+Date.now(),name:$("pn").value.trim(),type:$("pt").value.trim(),price:+$("pp").value,note:$("pd").value.trim(),color:"#8a5a2b"};
+  for(const [k,f] of [["front","if"],["side","is"],["back","ib"]]){const file=$(f).files[0];p[k]=file?await prepare(file):old&&old[k];if(!p[k])throw Error("Add all three photos: front, side and back.")}
+  if(db){await db.collection("products").doc(p.id).set(p)}
+  else{const next=old?mine.map(q=>q.id===p.id?p:q):[...mine,p];try{localStorage.setItem("ms-products",JSON.stringify(next))}catch(e){throw Error("This browser's storage is full or blocked. Connect Firebase to store more.")}refresh(next)}
+  reset();$("astatus").textContent="Saved.";
+ }catch(err){$("astatus").textContent=err.message}
+ $("savep").disabled=false;
+};
+$("alist").onclick=async e=>{
+ const b=e.target.closest("button");if(!b)return;const {edit,del}=b.dataset;
+ if(edit){const p=mine.find(q=>q.id===edit);editing=edit;$("pn").value=p.name;$("pt").value=p.type;$("pp").value=p.price;$("pd").value=p.note;$("savep").textContent="Save changes";$("cancel").hidden=false;$("admin").scrollTop=0}
+ if(del){if(b.textContent==="Delete"){b.textContent="Tap again";return}
+  delete cart[del];
+  try{if(db)await db.collection("products").doc(del).delete();else{const next=mine.filter(q=>q.id!==del);save("ms-products",next);refresh(next)}}catch(err){$("astatus").textContent=err.message}}
+};
+const route=()=>{$("admin").hidden=!(location.hash==="#admin9373"||/\/admin9373\/?$/.test(location.pathname))};
+addEventListener("hashchange",route);route();
+try{start3D()}catch(e){three=null;rebuild=null}
+refresh(mine);
+if(FIREBASE&&window.firebase){
+ firebase.initializeApp(FIREBASE);db=firebase.firestore();
+ db.collection("products").onSnapshot(q=>refresh(q.docs.map(d=>d.data())),()=>$("astatus").textContent="Could not load products. Check Firestore rules.");
+ $("amode").textContent="Live: changes show to all customers.";
+ $("panel").hidden=true;$("login").hidden=false;
+ firebase.auth().onAuthStateChanged(u=>{$("panel").hidden=!u;$("login").hidden=!!u});
+ $("login").onsubmit=e=>{e.preventDefault();firebase.auth().signInWithEmailAndPassword($("email").value,$("pass").value).catch(()=>$("amode").textContent="Wrong email or password.")};
+}else $("amode").textContent="Preview mode: products are saved only on this device. Connect Firebase so customers can see them.";
+</script>
+</body>
+</html>
